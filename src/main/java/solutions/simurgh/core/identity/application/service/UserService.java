@@ -9,9 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import solutions.simurgh.core.identity.application.event.user.UserCreatedEvent;
-import solutions.simurgh.core.identity.application.event.user.UserDeletedEvent;
-import solutions.simurgh.core.identity.application.event.user.UserUpdatedEvent;
+import solutions.simurgh.core.identity.application.event.user.*;
 import solutions.simurgh.core.identity.application.exception.user.EmailAlreadyExistsException;
 import solutions.simurgh.core.identity.application.exception.user.UserNotFoundException;
 import solutions.simurgh.core.identity.application.exception.user.UsernameAlreadyExistsException;
@@ -142,7 +140,9 @@ public class UserService {
     logger.debug("Activating user. userId={}", id);
     User user = this.getUserById(id);
     user.activate();
-    logger.info("User activated successfully. userId={}", id);
+    eventPublisher.publishEvent(
+            new UserActivatedEvent(user.getId())
+    );
     return user;
   }
 
@@ -150,7 +150,9 @@ public class UserService {
     logger.debug("Locking user. userId={}", id);
     User user = this.getUserById(id);
     user.lock();
-    logger.info("User locked successfully. userId={}", id);
+    eventPublisher.publishEvent(
+            new UserLockedEvent(user.getId())
+    );
     return user;
   }
 
@@ -158,7 +160,9 @@ public class UserService {
     logger.debug("Unlocking user. userId={}", id);
     User user = this.getUserById(id);
     user.unlock();
-    logger.info("User unlocked successfully. userId={}", id);
+    eventPublisher.publishEvent(
+            new UserUnlockedEvent(user.getId())
+    );
     return user;
   }
 
@@ -166,7 +170,9 @@ public class UserService {
     logger.debug("Disabling user. userId={}", id);
     User user = this.getUserById(id);
     user.disable();
-    logger.info("User disabled successfully. userId={}", id);
+    eventPublisher.publishEvent(
+            new UserDisabledEvent(user.getId())
+    );
     return user;
   }
 
