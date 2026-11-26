@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import solutions.simurgh.core.identity.application.event.user.UserCreatedEvent;
+import solutions.simurgh.core.identity.application.event.user.UserDeletedEvent;
 import solutions.simurgh.core.identity.application.event.user.UserUpdatedEvent;
 import solutions.simurgh.core.identity.application.exception.user.EmailAlreadyExistsException;
 import solutions.simurgh.core.identity.application.exception.user.UserNotFoundException;
@@ -132,7 +133,9 @@ public class UserService {
     logger.debug("Deleting user. userId={}", id);
     User user = this.getUserById(id);
     repository.delete(user);
-    logger.info("User deleted successfully. userId={}", id);
+    eventPublisher.publishEvent(
+            new UserDeletedEvent(user.getId())
+    );
   }
 
   public User activateUser(UUID id) {
