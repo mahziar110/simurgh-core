@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import solutions.simurgh.core.identity.application.event.user.UserCreatedEvent;
+import solutions.simurgh.core.identity.application.event.user.UserUpdatedEvent;
 import solutions.simurgh.core.identity.application.exception.user.EmailAlreadyExistsException;
 import solutions.simurgh.core.identity.application.exception.user.UserNotFoundException;
 import solutions.simurgh.core.identity.application.exception.user.UsernameAlreadyExistsException;
@@ -46,22 +47,13 @@ public class UserService {
           String lastname,
           String password
   ) {
-    logger.debug(
-            "Creating user. username={}",
-            username
-    );
+    logger.debug("Creating user. username={}", username);
     if (repository.existsByUsername(username)) {
-      logger.warn(
-              "User creation rejected. Duplicate username. username={}",
-              username
-      );
+      logger.warn("User creation rejected. Duplicate username. username={}", username);
       throw new UsernameAlreadyExistsException(username);
     }
     if (repository.existsByEmail(email)) {
-      logger.warn(
-              "User creation rejected. Duplicate email. email={}",
-              email
-      );
+      logger.warn("User creation rejected. Duplicate email. email={}", email);
       throw new EmailAlreadyExistsException(email);
     }
     String encodedPassword = passwordService.encode(password);
@@ -102,22 +94,37 @@ public class UserService {
   ) {
     logger.debug("Updating user. userId={}", id);
     User user = this.getUserById(id);
-    String normalizedUsername = normalize(username);
-    String normalizedEmail = normalizeNullable(email);
-    if (repository.existsByUsernameAndIdNot(
-            normalizedUsername, id)) {
-      logger.warn("User update rejected. Username already exists. userId={}", id);
-      throw new UsernameAlreadyExistsException(username);
+
+    if (
+            username != null
+            && !username.isBlank()
+    ) {
+      throwErrorIfExistsByUsernameAndIdNot(username, id);
+      user.setUsername(username);
     }
-    if (normalizedEmail != null &&
-            repository.existsByEmailAndIdNot(normalizedEmail, id)) {
-      logger.warn("User update rejected. Email already exists. userId={}", id);
-      throw new EmailAlreadyExistsException(email);
+
+    if (
+            email != null
+            && !email.isBlank()
+    ) {
+      throwErrorIfExistsByEmailAndIdNot(email, id);
+      user.setEmail(email);
     }
-    user.setUsername(normalizedUsername);
-    user.setEmail(normalizedEmail);
-    user.changeName(firstname, lastname);
-    logger.info("User updated successfully. userId={}", id);
+
+
+    if (
+            firstname != null
+            && !firstname.isBlank()
+    )
+      user.setFirstName(firstname);
+    if (
+            lastname != null
+            && !lastname.isBlank()
+    )
+      user.setLastname(lastname);
+    eventPublisher.publishEvent(
+            new UserUpdatedEvent(user.getId())
+    );
     return user;
   }
 
@@ -174,9 +181,24 @@ public class UserService {
     return value.trim().toLowerCase(Locale.ROOT);
   }
 
-  private String normalizeNullable(String value) {
-    if (value == null || value.isBlank())
-      return null;
-    return value.trim().toLowerCase(Locale.ROOT);
+
+  private void throwErrorIfExistsByUsernameAndIdNot(String username, UUID id) {
+    String normalizedUsername = username.trim().toLowerCase(Locale.ROOT);
+    if (
+            repository.existsByUsernameAndIdNot(normalizedUsername, id)
+    ) {
+      logger.warn("User update rejected. Username already exists. userId={}", id);
+      throw new UsernameAlreadyExistsException(username);
+    }
+  }
+
+  private void throwErrorIfExistsByEmailAndIdNot(String email, UUID id) {
+    String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+    if (
+            repository.existsByEmailAndIdNot(normalizedEmail, id)
+    ) {
+      logger.warn("User update rejected. Email already exists. userId={}", id);
+      throw new EmailAlreadyExistsException(email);
+    }
   }
 }

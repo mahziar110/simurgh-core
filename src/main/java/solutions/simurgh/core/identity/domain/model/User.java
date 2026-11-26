@@ -128,6 +128,14 @@ public class User {
     this.lastname = lastname;
   }
 
+  public void setFirstName(String firstname) {
+    this.firstname = firstname;
+  }
+
+  public void setLastname(String lastname) {
+    this.lastname = lastname;
+  }
+
   public void setRoles(Set<Role> roles) {
     this.roles = roles;
   }

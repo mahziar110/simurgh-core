@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import solutions.simurgh.core.identity.application.event.user.UserCreatedEvent;
+import solutions.simurgh.core.identity.application.event.user.UserUpdatedEvent;
 
 @Component
 public class UserEventListener {
@@ -20,5 +21,14 @@ public class UserEventListener {
             "User created successfully. userId={}",
             event.userId()
     );
+  }
+
+  @TransactionalEventListener(
+          phase = TransactionPhase.AFTER_COMMIT
+  )
+  public void handleUserUpdated(UserUpdatedEvent event) {
+    logger.info(
+            "User updated successfully. userId={}",
+            event.userId());
   }
 }
