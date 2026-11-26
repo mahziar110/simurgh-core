@@ -4,10 +4,12 @@ package solutions.simurgh.core.identity.application.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import solutions.simurgh.core.identity.application.event.user.UserCreatedEvent;
 import solutions.simurgh.core.identity.application.exception.user.EmailAlreadyExistsException;
 import solutions.simurgh.core.identity.application.exception.user.UserNotFoundException;
 import solutions.simurgh.core.identity.application.exception.user.UsernameAlreadyExistsException;
@@ -24,14 +26,17 @@ public class UserService {
           LoggerFactory.getLogger(UserService.class);
   private final PasswordService passwordService;
   private final UserRepository repository;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Autowired
   public UserService(
           UserRepository repository,
-          PasswordService passwordService
+          PasswordService passwordService,
+          ApplicationEventPublisher eventPublisher
   ) {
     this.repository = repository;
     this.passwordService = passwordService;
+    this.eventPublisher = eventPublisher;
   }
 
   public User createUser(
@@ -41,19 +46,36 @@ public class UserService {
           String lastname,
           String password
   ) {
-    logger.debug("Creating user. username={}",username);
-    String encodedPassword = passwordService.encode(password);
-    User user = new User(username, email, firstname, lastname, encodedPassword);
-    if (repository.existsByUsername(user.getUsername())) {
-      logger.warn("User creation rejected. Username already exists. username={}", username);
+    logger.debug(
+            "Creating user. username={}",
+            username
+    );
+    if (repository.existsByUsername(username)) {
+      logger.warn(
+              "User creation rejected. Duplicate username. username={}",
+              username
+      );
       throw new UsernameAlreadyExistsException(username);
     }
-    if (repository.existsByEmail(user.getEmail())) {
-      logger.warn("User creation rejected, Email already exists");
+    if (repository.existsByEmail(email)) {
+      logger.warn(
+              "User creation rejected. Duplicate email. email={}",
+              email
+      );
       throw new EmailAlreadyExistsException(email);
     }
+    String encodedPassword = passwordService.encode(password);
+    User user = new User(
+            username,
+            email,
+            firstname,
+            lastname,
+            encodedPassword
+    );
     User savedUser = repository.save(user);
-    logger.info("User created successfully. userId={}", savedUser.getId());
+    eventPublisher.publishEvent(
+            new UserCreatedEvent(savedUser.getId())
+    );
     return savedUser;
   }
 
