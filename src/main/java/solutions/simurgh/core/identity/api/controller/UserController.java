@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import solutions.simurgh.core.common.api.dto.OperationResult;
 import solutions.simurgh.core.identity.api.dto.request.UserRequest;
+import solutions.simurgh.core.identity.api.dto.request.UserUpdateRequest;
 import solutions.simurgh.core.identity.api.dto.response.UserResponse;
 import solutions.simurgh.core.identity.api.mapper.UserMapper;
 import solutions.simurgh.core.identity.application.service.UserService;
@@ -96,10 +97,10 @@ public class UserController {
     );
   }
 
-  @PutMapping("/{id}")
+  @PatchMapping("/{id}")
   public ResponseEntity<OperationResult<UserResponse>> updateUser(
           @PathVariable UUID id,
-          @RequestBody UserRequest request
+          @RequestBody UserUpdateRequest request
   ) {
     User user = service.updateUser(
             id,
