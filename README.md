@@ -12,6 +12,12 @@
   Engineering Reliable Digital Solutions
 </p>
 
+<p align="center">
+  <a href="https://www.gnu.org/licenses/agpl-3.0">
+    <img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="AGPL-3.0 License">
+  </a>
+</p>
+
 ---
 
 Simurgh is a monitoring and observability platform designed to help organizations monitor, understand, and manage their infrastructure and software systems through a unified platform.
@@ -92,8 +98,6 @@ The current backend development is based on the following technologies:
 | Spring Boot | Backend application framework |
 | Spring Data JPA | Data persistence |
 | PostgreSQL | Relational database |
-| MapStruct | Object mapping |
-| Maven | Build and dependency management |
 
 Additional technologies and infrastructure components will be introduced as the architecture evolves.
 
@@ -186,7 +190,9 @@ Please note that the architecture and implementation are still evolving, so it i
 
 ## License
 
-The project's open-source licensing terms will be published separately.
+Simurgh Core is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+See the [LICENSE](LICENSE) file for the full license text.
 
 ---
 
