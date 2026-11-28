@@ -3,10 +3,14 @@ package solutions.simurgh.core.identity.application.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import solutions.simurgh.core.identity.application.event.role.RoleCreatedEvent;
+import solutions.simurgh.core.identity.application.event.role.RoleDeletedEvent;
+import solutions.simurgh.core.identity.application.event.role.RoleUpdatedEvent;
 import solutions.simurgh.core.identity.application.exception.role.RoleAlreadyExistsException;
 import solutions.simurgh.core.identity.application.exception.role.RoleNotFoundException;
 import solutions.simurgh.core.identity.application.exception.role.SystemRoleModificationException;
@@ -22,10 +26,15 @@ public class RoleService {
   private static final Logger logger =
           LoggerFactory.getLogger(RoleService.class);
   private final RoleRepository repository;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Autowired
-  public RoleService(RoleRepository repository) {
+  public RoleService(
+          RoleRepository repository,
+          ApplicationEventPublisher eventPublisher
+  ) {
     this.repository = repository;
+    this.eventPublisher = eventPublisher;
   }
 
   public Role createRole(
@@ -33,29 +42,25 @@ public class RoleService {
           String code,
           String description
   ) {
-    logger.debug(
-            "Creating Role, role={}",
-            code
-    );
+    logger.debug("Creating role. roleCode={}", code);
     Role role = new Role(name, code, description);
     if (repository.existsByCode(role.getCode())) {
-      logger.warn(
-              "Role creation rejected. Role already exists. role={}",
-              role.getCode()
-      );
+      logger.warn("Role creation rejected. Duplicate role code. roleCode={}", role.getCode());
       throw new RoleAlreadyExistsException(role.getCode());
     }
     if (repository.existsByName(role.getName())) {
       logger.warn(
-              "Role creation rejected. Role already exists. role={}",
-              role.getName()
-      );
+              "Role creation rejected. Duplicate role name. roleName={}", role.getName());
       throw new RoleAlreadyExistsException(role.getName());
     }
     Role savedRole = repository.save(role);
     logger.info(
-            "User created successfully. userId={}",
-            savedRole.getId()
+            "Role created. roleId={} roleCode={}",
+            savedRole.getId(),
+            savedRole.getCode()
+    );
+    eventPublisher.publishEvent(
+            new RoleCreatedEvent(role.getId(), role.getCode())
     );
     return savedRole;
   }
@@ -101,10 +106,8 @@ public class RoleService {
     role.setCode(code);
     role.setDescription(description);
     Role updatedRole = repository.save(role);
-    logger.info(
-            "Role updated successfully. Role ID: {}, Code: {}",
-            updatedRole.getId(),
-            updatedRole.getCode()
+    eventPublisher.publishEvent(
+            new RoleUpdatedEvent(role.getId(), role.getCode())
     );
     return updatedRole;
   }
@@ -114,10 +117,8 @@ public class RoleService {
     if (role.isSystem())
       throw new SystemRoleModificationException(role.getCode());
     repository.delete(role);
-    logger.info(
-            "Role deleted successfully. Role ID: {}, Code: {}",
-            role.getId(),
-            role.getCode()
+    eventPublisher.publishEvent(
+            new RoleDeletedEvent(role.getId(), role.getCode())
     );
   }
 
