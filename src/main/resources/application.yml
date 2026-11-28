@@ -29,3 +29,7 @@ simurgh:
       access-token-ttl: 15m
       private-key-location: file:/etc/simurgh/security/jwt-private.pem
       public-key-location: file:/etc/simurgh/security/jwt-public.pem
+
+  output:
+    ansi:
+      enabled: always
