@@ -12,10 +12,17 @@
   Engineering Reliable Digital Solutions
 </p>
 
-<p align="center">
-  <a href="https://www.gnu.org/licenses/agpl-3.0">
+ <p align="center">
+  <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="AGPL-3.0 License">
   </a>
+  <a href="https://www.java.com/">
+    <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
+  </a>
+  <a href="https://spring.io/projects/spring-boot">
+    <img src="https://img.shields.io/badge/Spring%20Boot-4.x-brightgreen.svg" alt="Spring Boot 4">
+  </a>
+  <img src="https://img.shields.io/badge/Status-In%20Development-yellow.svg" alt="In Development">
 </p>
 
 ---
