@@ -43,7 +43,7 @@ public class PermissionService {
           String code,
           String description
   ) {
-    logger.debug("Creating Permission, permissionCode={}", code);
+    logger.debug("Creating permission... permissionCode={}", code);
     name = name.trim();
     code = normalizeCode(code);
     if (repository.existsByName(name)) {
@@ -91,7 +91,7 @@ public class PermissionService {
           String code,
           String description
   ) {
-    logger.debug("Updating Permission. permissionId={}", id);
+    logger.debug("Updating permission... permissionId={}", id);
     Permission permission = findPermissionById(id);
     if (permission.isSystem()) {
       throw new SystemPermissionModificationException(permission.getCode());
@@ -116,6 +116,7 @@ public class PermissionService {
   }
 
   public void deletePermission(UUID id) {
+    logger.debug("Deleting permission... permissionId={}", id);
     Permission permission = findPermissionById(id);
     if (permission.isSystem()) {
       throw new SystemPermissionModificationException(permission.getCode());
