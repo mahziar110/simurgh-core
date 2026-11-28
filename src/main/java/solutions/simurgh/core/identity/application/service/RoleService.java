@@ -42,15 +42,14 @@ public class RoleService {
           String code,
           String description
   ) {
-    logger.debug("Creating role. roleCode={}", code);
+    logger.debug("Creating role... roleCode={}", code);
     Role role = new Role(name, code, description);
     if (repository.existsByCode(role.getCode())) {
       logger.warn("Role creation rejected. Duplicate role code. roleCode={}", role.getCode());
       throw new RoleAlreadyExistsException(role.getCode());
     }
     if (repository.existsByName(role.getName())) {
-      logger.warn(
-              "Role creation rejected. Duplicate role name. roleName={}", role.getName());
+      logger.warn("Role creation rejected. Duplicate role name. roleName={}", role.getName());
       throw new RoleAlreadyExistsException(role.getName());
     }
     Role savedRole = repository.save(role);
@@ -91,6 +90,7 @@ public class RoleService {
           String code,
           String description
   ) {
+    logger.debug("Updating role... roleId={}", id);
     Role role = findRoleById(id);
     if (role.isSystem())
       throw new SystemRoleModificationException(role.getCode());
@@ -113,6 +113,7 @@ public class RoleService {
   }
 
   public void deleteRole(UUID id) {
+    logger.debug("Deleting permission... permissionId={}", id);
     Role role = findRoleById(id);
     if (role.isSystem())
       throw new SystemRoleModificationException(role.getCode());

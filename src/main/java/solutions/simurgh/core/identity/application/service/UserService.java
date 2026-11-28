@@ -46,7 +46,7 @@ public class UserService {
           String lastname,
           String password
   ) {
-    logger.debug("Creating user. username={}", username);
+    logger.debug("Creating user... username={}", username);
     if (repository.existsByUsername(username)) {
       logger.warn("User creation rejected. Duplicate username. username={}", username);
       throw new UsernameAlreadyExistsException(username);
@@ -91,7 +91,7 @@ public class UserService {
           String firstname,
           String lastname
   ) {
-    logger.debug("Updating user. userId={}", id);
+    logger.debug("Updating user... userId={}", id);
     User user = this.getUserById(id);
 
     if (
@@ -109,8 +109,6 @@ public class UserService {
       throwErrorIfExistsByEmailAndIdNot(email, id);
       user.setEmail(email);
     }
-
-
     if (
             firstname != null
             && !firstname.isBlank()
@@ -128,7 +126,7 @@ public class UserService {
   }
 
   public void deleteUser(UUID id) {
-    logger.debug("Deleting user. userId={}", id);
+    logger.debug("Deleting user... userId={}", id);
     User user = this.getUserById(id);
     repository.delete(user);
     eventPublisher.publishEvent(
@@ -137,7 +135,7 @@ public class UserService {
   }
 
   public User activateUser(UUID id) {
-    logger.debug("Activating user. userId={}", id);
+    logger.debug("Activating user... userId={}", id);
     User user = this.getUserById(id);
     user.activate();
     eventPublisher.publishEvent(
@@ -147,7 +145,7 @@ public class UserService {
   }
 
   public User lockUser(UUID id) {
-    logger.debug("Locking user. userId={}", id);
+    logger.debug("Locking user... userId={}", id);
     User user = this.getUserById(id);
     user.lock();
     eventPublisher.publishEvent(
@@ -157,7 +155,7 @@ public class UserService {
   }
 
   public User unlockUser(UUID id) {
-    logger.debug("Unlocking user. userId={}", id);
+    logger.debug("Unlocking user... userId={}", id);
     User user = this.getUserById(id);
     user.unlock();
     eventPublisher.publishEvent(
@@ -167,7 +165,7 @@ public class UserService {
   }
 
   public User disableUser(UUID id) {
-    logger.debug("Disabling user. userId={}", id);
+    logger.debug("Disabling user... userId={}", id);
     User user = this.getUserById(id);
     user.disable();
     eventPublisher.publishEvent(
