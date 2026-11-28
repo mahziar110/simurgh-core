@@ -2,11 +2,15 @@ package solutions.simurgh.core.identity.application.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import solutions.simurgh.core.identity.application.event.permission.PermissionCreatedEvent;
+import solutions.simurgh.core.identity.application.event.permission.PermissionDeletedEvent;
+import solutions.simurgh.core.identity.application.event.permission.PermissionUpdatedEvent;
 import solutions.simurgh.core.identity.domain.model.Permission;
 import solutions.simurgh.core.identity.domain.repository.PermissionRepository;
 import solutions.simurgh.core.identity.application.exception.permission.PermissionAlreadyExistsException;
@@ -24,9 +28,14 @@ public class PermissionService {
           LoggerFactory.getLogger(PermissionService.class);
 
   private final PermissionRepository repository;
+  private final ApplicationEventPublisher eventPublisher;
 
-  public PermissionService(PermissionRepository repository) {
+  public PermissionService(
+          PermissionRepository repository,
+          ApplicationEventPublisher eventPublisher
+  ) {
     this.repository = repository;
+    this.eventPublisher = eventPublisher;
   }
 
   public Permission createPermission(
@@ -34,25 +43,15 @@ public class PermissionService {
           String code,
           String description
   ) {
-    logger.debug(
-            "Creating Permission, permission={}",
-            code
-    );
+    logger.debug("Creating Permission, permissionCode={}", code);
     name = name.trim();
     code = normalizeCode(code);
     if (repository.existsByName(name)) {
-      logger.warn(
-              "Permission creation rejected. Permission already exists. permission={}",
-              code
-      );
+      logger.warn("Permission creation rejected. Permission already exists. permissionCode={}", code);
       throw new PermissionAlreadyExistsException(name);
     }
     if (repository.existsByCode(code)) {
-      logger.warn(
-              "Permission creation rejected. Permission already exists. permission={}",
-              name
-      );
-
+      logger.warn("Permission creation rejected. Permission already exists. permissionName={}", name);
       throw new PermissionAlreadyExistsException(code);
     }
     Permission permission = new Permission(
@@ -61,10 +60,8 @@ public class PermissionService {
             description
     );
     Permission savedPermission = repository.save(permission);
-    logger.info(
-            "Permission created successfully. Permission ID: {}, Code: {}",
-            savedPermission.getId(),
-            savedPermission.getCode()
+    eventPublisher.publishEvent(
+            new PermissionCreatedEvent(savedPermission.getId(), savedPermission.getCode())
     );
     return savedPermission;
   }
@@ -77,7 +74,6 @@ public class PermissionService {
   @Transactional(readOnly = true)
   public Permission getPermissionByCode(String code) {
     String finalCode = normalizeCode(code);
-
     return repository.findByCode(finalCode)
             .orElseThrow(() ->
                     new PermissionNotFoundException(finalCode)
@@ -95,6 +91,7 @@ public class PermissionService {
           String code,
           String description
   ) {
+    logger.debug("Updating Permission. permissionId={}", id);
     Permission permission = findPermissionById(id);
     if (permission.isSystem()) {
       throw new SystemPermissionModificationException(permission.getCode());
@@ -112,10 +109,8 @@ public class PermissionService {
     permission.setCode(code);
     permission.setDescription(description);
     Permission updatedPermission = repository.save(permission);
-    logger.info(
-            "Permission updated successfully. Permission ID: {}, Code: {}",
-            updatedPermission.getId(),
-            updatedPermission.getCode()
+    eventPublisher.publishEvent(
+            new PermissionUpdatedEvent(updatedPermission.getId(), updatedPermission.getCode())
     );
     return updatedPermission;
   }
@@ -126,10 +121,8 @@ public class PermissionService {
       throw new SystemPermissionModificationException(permission.getCode());
     }
     repository.delete(permission);
-    logger.info(
-            "Permission deleted successfully. Permission ID: {}, Code: {}",
-            permission.getId(),
-            permission.getCode()
+    eventPublisher.publishEvent(
+            new PermissionDeletedEvent(permission.getId(), permission.getCode())
     );
   }
 
