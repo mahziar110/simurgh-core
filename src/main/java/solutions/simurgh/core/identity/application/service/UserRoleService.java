@@ -3,8 +3,11 @@ package solutions.simurgh.core.identity.application.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import solutions.simurgh.core.identity.application.event.userrole.RoleAssignedToUserEvent;
+import solutions.simurgh.core.identity.application.event.userrole.RoleRemovedFromUserEvent;
 import solutions.simurgh.core.identity.application.exception.role.RoleNotFoundException;
 import solutions.simurgh.core.identity.application.exception.user.UserNotFoundException;
 import solutions.simurgh.core.identity.application.exception.userrole.UserRoleAlreadyAssignedException;
@@ -25,14 +28,17 @@ public class UserRoleService {
 
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Autowired
   public UserRoleService(
           UserRepository userRepository,
-          RoleRepository roleRepository
+          RoleRepository roleRepository,
+          ApplicationEventPublisher eventPublisher
   ) {
     this.userRepository = userRepository;
     this.roleRepository = roleRepository;
+    this.eventPublisher = eventPublisher;
   }
 
   public void assignRole (UUID userId, UUID roleId) {
@@ -49,10 +55,8 @@ public class UserRoleService {
     if (alreadyAssign)
       throw new UserRoleAlreadyAssignedException(userId, roleId);
     user.getRoles().add(role);
-    logger.info(
-            "Role '{}' assigned to user '{}'",
-            role.getCode(),
-            user.getUsername()
+    eventPublisher.publishEvent(
+            new RoleAssignedToUserEvent(role.getCode(), user.getUsername())
     );
   }
 
@@ -68,6 +72,9 @@ public class UserRoleService {
     if (!removed) {
       throw new UserRoleNotAssignedException(userId, roleId);
     }
+    eventPublisher.publishEvent(
+            new RoleRemovedFromUserEvent(role.getCode(), user.getUsername())
+    );
   }
 
   @Transactional(readOnly = true)
