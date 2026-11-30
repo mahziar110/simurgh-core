@@ -36,6 +36,7 @@ public class UserRoleService {
   }
 
   public void assignRole (UUID userId, UUID roleId) {
+    logger.debug("Assigning role to user... userId={} roleId={}", userId, roleId);
     User user = userRepository.findById(userId)
             .orElseThrow(() -> new UserNotFoundException(userId));
     Role role = roleRepository.findById(roleId)
@@ -56,6 +57,7 @@ public class UserRoleService {
   }
 
   public void removeRole(UUID userId, UUID roleId) {
+    logger.debug("Removing role from user... userId={} roleId={}", userId, roleId);
     User user = userRepository.findById(userId)
             .orElseThrow(() -> new UserNotFoundException(userId));
     Role role = roleRepository.findById(roleId)
@@ -66,11 +68,6 @@ public class UserRoleService {
     if (!removed) {
       throw new UserRoleNotAssignedException(userId, roleId);
     }
-    logger.info(
-            "Role '{}' removed from user '{}'.",
-            role.getCode(),
-            user.getUsername()
-    );
   }
 
   @Transactional(readOnly = true)

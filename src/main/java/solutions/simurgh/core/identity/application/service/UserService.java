@@ -189,19 +189,15 @@ public class UserService {
     String normalizedUsername = username.trim().toLowerCase(Locale.ROOT);
     if (
             repository.existsByUsernameAndIdNot(normalizedUsername, id)
-    ) {
-      logger.warn("User update rejected. Username already exists. userId={}", id);
+    )
       throw new UsernameAlreadyExistsException(username);
-    }
   }
 
   private void throwErrorIfExistsByEmailAndIdNot(String email, UUID id) {
     String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
     if (
             repository.existsByEmailAndIdNot(normalizedEmail, id)
-    ) {
-      logger.warn("User update rejected. Email already exists. userId={}", id);
+    )
       throw new EmailAlreadyExistsException(email);
-    }
   }
 }
