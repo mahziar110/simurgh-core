@@ -16,7 +16,7 @@ public class UserRoleListener {
   @TransactionalEventListener(
           phase = TransactionPhase.AFTER_COMMIT
   )
-  public void handleRoleRemovedFromUserEvent(RoleRemovedFromUserEvent event) {
+  public void handleRoleRemovedFromUser(RoleRemovedFromUserEvent event) {
     logger.info(
             "Role '{}' removed from user '{}'.",
             event.code(),
@@ -27,7 +27,7 @@ public class UserRoleListener {
   @TransactionalEventListener(
           phase = TransactionPhase.AFTER_COMMIT
   )
-  public void handleRoleAssignedToUserEvent(RoleAssignedToUserEvent event) {
+  public void handleRoleAssignedToUser(RoleAssignedToUserEvent event) {
     logger.info(
             "Role '{}' assigned to user '{}'",
             event.code(),

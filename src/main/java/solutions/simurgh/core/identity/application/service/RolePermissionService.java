@@ -3,9 +3,12 @@ package solutions.simurgh.core.identity.application.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import solutions.simurgh.core.identity.application.event.rolepermission.PermissionAssignedToRoleEvent;
+import solutions.simurgh.core.identity.application.event.rolepermission.PermissionRemovedFromRoleEvent;
 import solutions.simurgh.core.identity.application.exception.permission.PermissionNotFoundException;
 import solutions.simurgh.core.identity.application.exception.role.RoleNotFoundException;
 import solutions.simurgh.core.identity.application.exception.rolepermission.RolePermissionAlreadyAssignedException;
@@ -29,14 +32,17 @@ public class RolePermissionService {
 
   private final RoleRepository roleRepository;
   private final PermissionRepository permissionRepository;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Autowired
   public RolePermissionService(
           RoleRepository roleRepository,
-          PermissionRepository permissionRepository
+          PermissionRepository permissionRepository,
+          ApplicationEventPublisher eventPublisher
   ) {
     this.roleRepository = roleRepository;
     this.permissionRepository = permissionRepository;
+    this.eventPublisher = eventPublisher;
   }
 
   public void assignPermission(UUID roleId, UUID permissionId) {
@@ -53,10 +59,8 @@ public class RolePermissionService {
     if (alreadyAssigned)
       throw new RolePermissionAlreadyAssignedException(roleId, permissionId);
     role.getPermissions().add(permission);
-    logger.info(
-            "Permission '{}' assigned to role '{}'.",
-            permission.getCode(),
-            role.getCode()
+    eventPublisher.publishEvent(
+            new PermissionAssignedToRoleEvent(permission.getCode(), role.getCode())
     );
   }
 
@@ -71,10 +75,8 @@ public class RolePermissionService {
     );
     if (!removed)
       throw new RolePermissionNotAssignedException(roleId, permissionId);
-    logger.info(
-            "Permission '{}' removed from role '{}'.",
-            permission.getCode(),
-            role.getCode()
+    eventPublisher.publishEvent(
+            new PermissionRemovedFromRoleEvent(permission.getCode(), role.getCode())
     );
   }
 
