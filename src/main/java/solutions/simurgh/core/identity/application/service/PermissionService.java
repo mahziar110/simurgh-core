@@ -43,17 +43,13 @@ public class PermissionService {
           String code,
           String description
   ) {
-    logger.debug("Creating permission... permissionCode={}", code);
+    logger.debug("Creating permission... permission={}", code);
     name = name.trim();
     code = normalizeCode(code);
-    if (repository.existsByName(name)) {
-      logger.warn("Permission creation rejected. Permission already exists. permissionCode={}", code);
+    if (repository.existsByName(name))
       throw new PermissionAlreadyExistsException(name);
-    }
-    if (repository.existsByCode(code)) {
-      logger.warn("Permission creation rejected. Permission already exists. permissionName={}", name);
+    if (repository.existsByCode(code))
       throw new PermissionAlreadyExistsException(code);
-    }
     Permission permission = new Permission(
             name,
             code,
@@ -93,9 +89,8 @@ public class PermissionService {
   ) {
     logger.debug("Updating permission... permissionId={}", id);
     Permission permission = findPermissionById(id);
-    if (permission.isSystem()) {
+    if (permission.isSystem())
       throw new SystemPermissionModificationException(permission.getCode());
-    }
     name = name.trim();
     code = normalizeCode(code);
     code = code.trim().toUpperCase(Locale.ROOT);

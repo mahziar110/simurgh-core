@@ -40,6 +40,7 @@ public class RolePermissionService {
   }
 
   public void assignPermission(UUID roleId, UUID permissionId) {
+    logger.debug("Assigning permission to role... roleId={} permissionId={}", roleId, permissionId);
     Role role = roleRepository.findById(roleId)
             .orElseThrow(() -> new RoleNotFoundException(roleId));
     Permission permission = permissionRepository.findById(permissionId)
@@ -49,11 +50,8 @@ public class RolePermissionService {
             .anyMatch(existingPermission ->
                     existingPermission.getId().equals(permissionId)
             );
-    if (alreadyAssigned) {
-      throw new RolePermissionAlreadyAssignedException(
-              roleId, permissionId
-      );
-    }
+    if (alreadyAssigned)
+      throw new RolePermissionAlreadyAssignedException(roleId, permissionId);
     role.getPermissions().add(permission);
     logger.info(
             "Permission '{}' assigned to role '{}'.",
@@ -71,11 +69,8 @@ public class RolePermissionService {
             existingPermission ->
                     existingPermission.getId().equals(permissionId)
     );
-    if (!removed) {
-      throw new RolePermissionNotAssignedException(
-              roleId, permissionId
-      );
-    }
+    if (!removed)
+      throw new RolePermissionNotAssignedException(roleId, permissionId);
     logger.info(
             "Permission '{}' removed from role '{}'.",
             permission.getCode(),

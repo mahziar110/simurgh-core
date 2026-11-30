@@ -1,5 +1,12 @@
 package solutions.simurgh.core.identity.application.exception.permission;
 
 public class PermissionAlreadyExistsException extends RuntimeException {
-  public PermissionAlreadyExistsException(String code) { super("Permission already exists: " + code); }
+  private final String codeOrName;
+
+  public PermissionAlreadyExistsException(String codeOrName) {
+    super("Permission already exists: " + codeOrName);
+    this.codeOrName = codeOrName;
+  }
+
+  public String getCodeOrName() { return codeOrName; }
 }

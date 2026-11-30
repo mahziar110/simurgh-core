@@ -47,14 +47,10 @@ public class UserService {
           String password
   ) {
     logger.debug("Creating user... username={}", username);
-    if (repository.existsByUsername(username)) {
-      logger.warn("User creation rejected. Duplicate username. username={}", username);
+    if (repository.existsByUsername(username))
       throw new UsernameAlreadyExistsException(username);
-    }
-    if (repository.existsByEmail(email)) {
-      logger.warn("User creation rejected. Duplicate email. email={}", email);
+    if (repository.existsByEmail(email))
       throw new EmailAlreadyExistsException(email);
-    }
     String encodedPassword = passwordService.encode(password);
     User user = new User(
             username,

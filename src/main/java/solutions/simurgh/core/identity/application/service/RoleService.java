@@ -44,20 +44,11 @@ public class RoleService {
   ) {
     logger.debug("Creating role... roleCode={}", code);
     Role role = new Role(name, code, description);
-    if (repository.existsByCode(role.getCode())) {
-      logger.warn("Role creation rejected. Duplicate role code. roleCode={}", role.getCode());
+    if (repository.existsByCode(role.getCode()))
       throw new RoleAlreadyExistsException(role.getCode());
-    }
-    if (repository.existsByName(role.getName())) {
-      logger.warn("Role creation rejected. Duplicate role name. roleName={}", role.getName());
+    if (repository.existsByName(role.getName()))
       throw new RoleAlreadyExistsException(role.getName());
-    }
     Role savedRole = repository.save(role);
-    logger.info(
-            "Role created. roleId={} roleCode={}",
-            savedRole.getId(),
-            savedRole.getCode()
-    );
     eventPublisher.publishEvent(
             new RoleCreatedEvent(role.getId(), role.getCode())
     );
